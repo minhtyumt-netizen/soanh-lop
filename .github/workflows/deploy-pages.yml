@@ -30,6 +30,8 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build static site
+        env:
+          VITE_GOOGLE_CLIENT_ID: "295915997645-eg03pe326lh22h1qaddf57f0aftcqgfj.apps.googleusercontent.com"
         run: npm run build
 
       - name: Configure GitHub Pages

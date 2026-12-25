@@ -2,6 +2,7 @@ import {
   clearAccessToken,
   fetchWorkspaceApi,
   getAccessToken,
+  getConfiguredClientId,
   getConfiguredPickerKey,
 } from './googleAuth';
 import type { PhotoRecord } from '../types';
@@ -217,6 +218,7 @@ export async function openDriveImagePicker(): Promise<PickedDriveFile[]> {
       : window.location.origin;
 
   const apiKey = getConfiguredPickerKey();
+  const appId = getConfiguredClientId().split('-')[0];
 
   return new Promise<PickedDriveFile[]>((resolve, reject) => {
     try {
@@ -243,6 +245,9 @@ export async function openDriveImagePicker(): Promise<PickedDriveFile[]> {
           }
         });
 
+      if (/^\d+$/.test(appId)) {
+        builder.setAppId(appId);
+      }
       if (apiKey) {
         builder.setDeveloperKey(apiKey);
       }

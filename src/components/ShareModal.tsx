@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { AlbumRecord, FaceCluster, PhotoRecord } from '../types';
 import { buildParentShareUrl } from '../services/shareCodec';
+import { GoogleAuthorizeButton } from './GoogleAuthorizeButton';
 
 export function ShareModal({
   open,
@@ -20,6 +21,7 @@ export function ShareModal({
   driveConnected,
   isBusy,
   onClose,
+  onQuickConnectDrive,
   onOpenDriveSettings,
   onExportToDrive,
   onRequestEnableShare,
@@ -33,6 +35,7 @@ export function ShareModal({
   driveConnected: boolean;
   isBusy: boolean;
   onClose: () => void;
+  onQuickConnectDrive: () => void;
   onOpenDriveSettings: () => void;
   onExportToDrive: () => Promise<void>;
   onRequestEnableShare: (message: string) => void;
@@ -120,19 +123,24 @@ export function ShareModal({
           {!driveConnected && (
             <div className="info-box" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
-                Để tạo link chia sẻ riêng trên mạng miễn phí, vui lòng kết nối <strong>Google Drive</strong> của bạn trước.
+                Để tạo link chia sẻ riêng trên mạng miễn phí, vui lòng kết nối <strong>Google Drive</strong> của bạn trước.{' '}
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  style={{ padding: '0 4px', height: 'auto', textDecoration: 'underline' }}
+                  onClick={() => {
+                    onClose();
+                    onOpenDriveSettings();
+                  }}
+                >
+                  Cài đặt
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn btn--drive btn--sm"
-                onClick={() => {
-                  onClose();
-                  onOpenDriveSettings();
-                }}
-              >
-                <HardDrive size={14} />
-                <span>Kết nối Google Drive</span>
-              </button>
+              <GoogleAuthorizeButton
+                label="Kết nối Google Drive"
+                onClick={onQuickConnectDrive}
+                disabled={isBusy}
+              />
             </div>
           )}
 

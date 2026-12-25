@@ -33,6 +33,7 @@ import {
   uploadImageToDrive,
 } from './services/driveService';
 import {
+  getAccessToken,
   hasValidAccessToken,
   initGoogleAuth,
   isGoogleClientConfigured,
@@ -113,6 +114,21 @@ function TeacherWorkspace() {
   const showSuccess = useCallback((text: string) => {
     setBanner({ type: 'success', text });
   }, []);
+
+  const handleQuickConnectDrive = useCallback(async () => {
+    if (!isGoogleClientConfigured()) {
+      setShowDriveSettings(true);
+      return;
+    }
+    setBanner(null);
+    try {
+      await getAccessToken({ interactive: true });
+      setDriveConnected(true);
+      showSuccess('Đã kết nối Google Drive thành công!');
+    } catch (err) {
+      showError(err instanceof Error ? err.message : String(err));
+    }
+  }, [showError, showSuccess]);
 
   // Init Google Auth listener (in-memory token only)
   useEffect(() => {
@@ -1133,10 +1149,21 @@ function TeacherWorkspace() {
               <Settings2 size={13} />
             </button>
           ) : (
-            <GoogleAuthorizeButton
-              label="Kết nối Google Drive"
-              onClick={() => setShowDriveSettings(true)}
-            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <GoogleAuthorizeButton
+                label="Kết nối Google Drive"
+                onClick={handleQuickConnectDrive}
+              />
+              <button
+                type="button"
+                className="btn btn--ghost btn--icon"
+                title="Cài đặt Google Drive"
+                aria-label="Cài đặt Google Drive"
+                onClick={() => setShowDriveSettings(true)}
+              >
+                <Settings2 size={17} />
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -1315,6 +1342,7 @@ function TeacherWorkspace() {
           driveConnected={driveConnected}
           isBusy={isBusy}
           onClose={() => setShowShareModal(false)}
+          onQuickConnectDrive={handleQuickConnectDrive}
           onOpenDriveSettings={() => setShowDriveSettings(true)}
           onExportToDrive={async () => {
             if (selectedFace) await exportFaceToDrive(selectedFace, displayedPhotos);

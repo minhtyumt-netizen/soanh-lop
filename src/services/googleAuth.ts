@@ -125,10 +125,12 @@ export function savePublicClientId(clientId: string): void {
 
 export function getConfiguredPickerKey(): string {
   try {
-    return window.localStorage.getItem(PICKER_KEY_STORAGE_KEY)?.trim() || '';
+    const saved = window.localStorage.getItem(PICKER_KEY_STORAGE_KEY)?.trim() || '';
+    if (saved) return saved;
   } catch {
-    return '';
+    // Ignore storage access errors
   }
+  return import.meta.env?.VITE_GOOGLE_API_KEY?.trim() || '';
 }
 
 export function savePublicPickerKey(apiKey: string): void {
