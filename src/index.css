@@ -1113,7 +1113,7 @@ img {
 .modal {
   width: min(100%, 560px);
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -1133,6 +1133,7 @@ img {
   gap: 12px;
   padding: 18px 22px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .modal__header h2 {
@@ -1146,6 +1147,9 @@ img {
   flex-direction: column;
   gap: 16px;
   font-size: 0.9rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .modal__footer {
@@ -1156,6 +1160,7 @@ img {
   justify-content: flex-end;
   gap: 10px;
   background: var(--surface-subtle);
+  flex-shrink: 0;
 }
 
 .field {

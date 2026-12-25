@@ -130,6 +130,25 @@ function TeacherWorkspace() {
     }
   }, [showError, showSuccess]);
 
+  const ensureDriveConnected = useCallback(async (): Promise<boolean> => {
+    if (hasValidAccessToken()) {
+      setDriveConnected(true);
+      return true;
+    }
+    if (!isGoogleClientConfigured()) {
+      setShowDriveSettings(true);
+      return false;
+    }
+    try {
+      await getAccessToken({ interactive: true });
+      setDriveConnected(true);
+      return true;
+    } catch (err) {
+      showError(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }, [showError]);
+
   // Init Google Auth listener (in-memory token only)
   useEffect(() => {
     const tryInit = () => {
@@ -498,10 +517,7 @@ function TeacherWorkspace() {
   };
 
   const handlePickFromDrive = async () => {
-    if (!driveConnected) {
-      setShowDriveSettings(true);
-      return;
-    }
+    if (!(await ensureDriveConnected())) return;
     setBanner(null);
     try {
       const picked = await openDriveImagePicker();
@@ -797,10 +813,7 @@ function TeacherWorkspace() {
 
   const exportFaceToDrive = async (targetFace: FaceCluster, targetPhotos: PhotoRecord[]) => {
     if (!activeAlbum) return;
-    if (!driveConnected) {
-      setShowDriveSettings(true);
-      return;
-    }
+    if (!(await ensureDriveConnected())) return;
     setIsWorking(true);
     setProgress({
       phase: 'uploading',
@@ -849,10 +862,7 @@ function TeacherWorkspace() {
 
   const handleExportAllDrive = async () => {
     if (!activeAlbum) return;
-    if (!driveConnected) {
-      setShowDriveSettings(true);
-      return;
-    }
+    if (!(await ensureDriveConnected())) return;
     const eligible = albumFaces.filter((f) => (photoCountByFace.get(f.id) || 0) > 0);
     if (eligible.length === 0) return;
 
